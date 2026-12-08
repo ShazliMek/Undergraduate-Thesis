@@ -1,23 +1,20 @@
 [project]
 name = "server"
 version = "0.1.0"
-description = "Add your description here"
+description = "Read-only MDALL and RDS research API"
 readme = "README.md"
 authors = [
     { name = "Shazli Mekrani", email = "your-email@example.com" }
 ]
 requires-python = ">=3.15"
 dependencies = [
-    "aiosqlite>=0.22.1",
     "fastapi>=0.162.0",
-    "fastapi-users[sqlalchemy]>=15.0.5",
-    "imagekitio>=5.12.0",
-    "python-dotenv>=1.2.4",
+    "SQLAlchemy>=2.0,<3",
+    "psycopg[binary]>=3.2,<4",
+    "python-dotenv>=1.0,<2",
+    "requests>=2.32,<3",
     "uvicorn[standard]>=0.54.0",
 ]
-
-[project.scripts]
-server = "server:main"
 
 [tool.uv]
 package = false

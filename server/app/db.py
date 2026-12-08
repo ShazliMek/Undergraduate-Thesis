@@ -1,35 +1,20 @@
-from collections.abc import AsyncGenerator
-from datetime import datetime
-import uuid
-import sqlalchemy 
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
-from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.orm import DeclarativeBase, sessionmaker, declarative_base, relationship
-from sqlalchemy import Column, Integer, String, ForeignKey, Text, DateTime
-from sqlalchemy.orm import DeclarativeBase, relationship
+"""Read-only connections to the same PostgreSQL database as the pipelines."""
+from contextlib import contextmanager
+from functools import lru_cache
+from sqlalchemy import create_engine, text
 
-DATABASE_URL = "sqlite+aiosqlite:///./test.db"
 
-class Base(DeclarativeBase):
-    pass
+@lru_cache(maxsize=1)
+def get_engine():
+    # Lazy configuration lets health checks and docs work without a database.
+    from pipelines.rds.sync import configured_engine
+    return create_engine(configured_engine().url, pool_pre_ping=True,
+                         connect_args={"connect_timeout": 5})
 
-class Post(Base):
-    __tablename__ = "posts"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    caption = Column(Text)
-    url = Column(String, nullable = False)
-    file_type = Column(String, nullable = False)
-    filename = Column(String, nullable = False)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    
-enginer = create_async_engine(DATABASE_URL)
-async_session_makeer = async_sessionmaker(enginer, expire_on_commit=False)
-
-async def create_db_and_tables():
-    async with enginer.begin() as conn:
-        await conn.run_sync(Post.metadata.create_all)
-
-async def get_async_session() -> AsyncGenerator[AsyncSession, None]:
-    async with async_session_makeer() as session:
-        yield session
+@contextmanager
+def read_connection():
+    with get_engine().connect() as connection, connection.begin():
+        connection.execute(text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"))
+        connection.execute(text("SET LOCAL statement_timeout = '20s'"))
+        yield connection

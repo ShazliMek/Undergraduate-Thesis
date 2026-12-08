@@ -23,6 +23,48 @@ Regenerate the report below for current counts.
 
 See [the data model and methodology](docs/rds-integration.md) for source history,
 table purposes, identity checks, interpretation rules and the relationship diagram.
+The [source inventory](docs/source-inventory.md), checked December 8, 2026,
+records access methods, fields, historical coverage, update frequencies,
+limitations and verification status across federal, comparator and access sources,
+including the RDS detail service discovery.
+
+## Run the React dashboard
+
+The client uses **React 19 with Next.js 16 and TypeScript**. It reads the existing
+PostgreSQL research database through a read-only FastAPI server. It includes
+annual decision/elapsed-time charts, risk-class comparisons, decision search,
+date/submission/quality filters, pagination, licence histories, source evidence,
+review records, quarantined source conflicts, and filtered CSV export.
+
+Use your existing `pipelines/.env` database configuration. From this directory,
+install the API dependencies and start the backend:
+
+```sh
+uv sync --all-packages
+.venv/bin/python server/main.py
+```
+
+In a second terminal, start the client:
+
+```sh
+cd client/medical-devices-access-tracker
+npm install
+npm run dev
+```
+
+Open **http://localhost:3000**. API documentation is at
+**http://127.0.0.1:8000/docs**. The Next.js server proxies `/api` to port 8000;
+an optional client `.env.local` can override `API_ORIGIN` using
+[the example](client/medical-devices-access-tracker/.env.example).
+
+This application displays stored data; Refresh reloads the database snapshot and
+does not trigger ingestion. It never migrates or writes to the research database.
+If the database or analytical views are unavailable, the UI reports the problem
+and provides a retry action. Database credentials stay in Python, outside the
+client bundle. The unrelated ImageKit media scaffold has been removed.
+
+See [client setup](client/medical-devices-access-tracker/README.md) and
+[API setup](server/README.md) for details.
 
 ## Run the pipelines
 
@@ -110,6 +152,13 @@ Alternatively, set `TEST_DATABASE_URL` to an empty, disposable database whose na
 starts with `thesis_rds_test_` and run the unittest command. The database tests
 create and truncate their own fixtures there.
 
+The API tests use the same disposable PostgreSQL runner. With the API dependencies
+installed, run `.venv/bin/python tests/run_postgres.py` to include HTTP validation,
+filter/summary/chart/export consistency, null intervals, licence histories,
+literal search, CSV formula escaping, and enforced read-only transactions.
+Build and type-check the React client with
+`npm --prefix client/medical-devices-access-tracker run build`.
+
 ## Project layout
 
 - `pipelines/mdall/`: existing Health Canada licence/device ingestion.
@@ -118,9 +167,11 @@ create and truncate their own fixtures there.
   evidence, licence relationships, candidates and research views.
 - `research/queries/rds_mdall.sql`: reproducible, read-only analysis queries.
 - `docs/rds-integration.md`: verified coverage, data rules, and next research work.
+- `docs/source-inventory.md`: source catalogue, discovery evidence and acquisition gaps.
 - `tests/`: unit tests and isolated PostgreSQL integration tests.
-- `server/` and `client/`: existing application scaffolding; research endpoints and
-  the device explorer remain future work.
+- `server/`: read-only FastAPI research endpoints and CSV export.
+- `client/medical-devices-access-tracker/`: React/Next.js research dashboard,
+  decision explorer and data-quality views.
 
 The next research steps are reviewing source licences absent from MDALL, checking
 risk-class disagreements and validating the separate name candidates. Ontario

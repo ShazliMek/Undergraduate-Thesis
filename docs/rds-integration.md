@@ -29,6 +29,12 @@ additional bundle members or comparators from prose.
 
 ## Bulk and detail sources
 
+The [source inventory](source-inventory.md) records access methods, fields,
+historical coverage, publication frequencies, limitations and verification status
+for these routes and the project's other source candidates. Its December 8, 2026
+read-only audit confirmed the bulk counts below and rechecked two detail
+identities; it did not rerun full detail enrichment or refresh the database.
+
 The documented [Summary Reports API](https://health-products.canada.ca/api/documentation/summary-report-documentation-en.html?wbdisable=true)
 provides the [bulk English feed](https://health-products.canada.ca/api/summary-report/api/regulatorydecision/?lang=en&type=json).
 Its documented parameters are `id`, `lang`, and `type`; medical-device filtering
