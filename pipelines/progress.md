@@ -2,10 +2,30 @@
 
 Reviewed: **December 1, 2026**, America/Toronto.
 
+**Source inventory follow-up, December 8, 2026:** The
+[source inventory](../docs/source-inventory.md) now records the sources in the
+October project brief, the RDS detail service discovery, and entry points for all
+13 provinces and territories. It includes dated public-endpoint verification
+evidence and marks unresolved access and coverage explicitly. This documentation
+follow-up did not refresh the research database or reassess the other components
+reviewed below.
+
 **Current stage:** The project has an implemented and tested regulatory research
 data foundation: MDALL ingestion, enriched RDS decisions, exact licence matching,
-source evidence, and SQL analysis. The device explorer, research API, and funding
-or patient-access tracking remain unfinished.
+source evidence, and SQL analysis. The React research dashboard and read-only
+PostgreSQL API were added on December 8. Funding and patient-access tracking
+remain unfinished.
+
+**Application follow-up, December 8, 2026:** The existing client now uses React
+and TypeScript for annual decision/elapsed-time charts, risk-class comparisons,
+search, filters, pagination, licence decision histories, source provenance,
+review records, conflicts and CSV exports. The FastAPI server reads the existing
+PostgreSQL analytics views using enforced read-only transactions. The unrelated
+ImageKit/media implementation and empty SQLite database were removed, the Python
+workspace was corrected, and setup documentation was added. The client production
+build and real database/API proxy checks passed. Browser automation was unavailable;
+rendered layout and browser interactions remain unverified. The December 1 review
+sections below record the earlier state and should be read with this update.
 
 This assessment covers the full parent `Thesis/` project: pipeline modules,
 database migrations, research queries and saved reports, server, client,
@@ -16,12 +36,13 @@ no source ingestion or research-data updates were performed.
 
 ## Documents that guide the project
 
-Yes: two existing documents provide useful direction.
+The project guidance and supporting research are recorded below.
 
 | Document | What it establishes |
 | --- | --- |
 | [Project README](../README.md) | Project purpose, current data findings, setup and verification commands, directory responsibilities, and remaining work on research reviews, Ontario funding, scheduling, and the application. |
 | [RDS integration and research methods](../docs/rds-integration.md) | Data model, source history, identity checks, matching rules, analytical units, date interpretation, provenance, and limitations. This is the strongest existing methodological guide. |
+| [Source inventory](../docs/source-inventory.md) | Access, fields, historical coverage, publication frequency, limitations, verification evidence and remaining acquisition gaps for federal, comparator, provincial, HTA and procurement sources. Added December 8, 2026. |
 | [Research queries](../research/queries/rds_mdall.sql) | Reproducible questions the current dataset can answer: decision histories, elapsed times, licence coverage, unresolved references, and class disagreements. |
 | [Data checks](../research/queries/check_rds_mdall.sql) | Sixteen checks covering counts, integrity, completeness, evidence, review lists, and interval distributions. |
 
